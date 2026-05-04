@@ -2,9 +2,9 @@
 
 ## 1. Product Overview
 
-**FlowVoice.ai** is a real-time translation platform for live events, meetings, churches, conferences, training sessions, camps, and organizations.
+**FlowVoice.ai** is a real-time translation platform for live events, meetings, churches, conferences, training events, camps, and organizations.
 
-The main goal is to allow an event speaker to talk in one language while attendees can read, and eventually listen to, the translated content in their own language from their phones without installing an app.
+The main goal is to allow a speaker in a live event to talk in one language while attendees can read, and eventually listen to, the translated content in their own language from their phones without installing an app.
 
 Example:
 
@@ -24,7 +24,7 @@ Key principles:
 - Simple QR-based access.
 - Real-time subtitles first.
 - Organization-based workflow for the MVP.
-- Optimized for churches, conferences, camps, training sessions, and educational events.
+- Optimized for churches, conferences, camps, training events, and educational events.
 - Scalable pricing based on usage, minutes, and organization needs.
 
 ---
@@ -40,14 +40,13 @@ For the MVP, the admin does not need to create individual events. Each organizat
 The admin can:
 
 - Manage the organization.
-- Configure the organization's source language.
-- Configure only the source language used for transcription.
+- Configure organization language defaults (default source language and default target language set).
 - Generate and access the organization's public QR code.
 - Share the QR code with attendees.
 - Open the organization's broadcast dashboard.
-- Start, pause, and end translation sessions.
+- Start, pause, and end translation events.
 - View usage statistics.
-- Access transcripts after each session.
+- Access transcripts after each event.
 - Manage billing and subscription plans.
 
 Potential organizers include:
@@ -60,7 +59,7 @@ Potential organizers include:
 - NGOs.
 - Companies.
 - Retreat centers.
-- International events.
+- International event teams.
 
 ### 3.2 Speaker Audio Capture
 
@@ -76,7 +75,7 @@ The admin can:
 - Capture the speaker's intervention through the selected microphone.
 - See the original live transcription.
 - Monitor connection and audio quality.
-- how many attendees have joined the session through the QR code, and which target languages they are using.
+- See how many attendees have joined the event through the QR code, and which target languages they are using.
 
 ### 3.3 Attendee
 
@@ -92,7 +91,7 @@ The attendee can:
 - Adjust text size.
 - Enable dark mode or light mode.
 
-Attendees should not be required to create an account.
+Attendees must not be required to create an account.
 
 ---
 
@@ -102,42 +101,42 @@ Attendees should not be required to create an account.
 
 1. Organization admin signs in.
 2. Organization admin creates or configures the organization.
-3. Admin sets the organization's public title so attendees can confirm they are joining the correct live session.
-4. Admin selects the default source language used for transcription.
+3. Admin sets the active event public title (required) so attendees can confirm they are joining the correct live event.
+4. Admin configures organization language defaults used to prefill new events.
 5. System generates one permanent organization QR code.
 6. Admin shares or prints the QR code for attendees.
 7. Admin opens the organization's broadcast dashboard.
 8. Admin selects the microphone or audio source that will capture the speaker's voice.
 9. Admin checks the audio signal and confirms that the speaker can be captured correctly.
-10. Admin starts a new live translation session.
+10. Admin starts a new live translation event and can keep defaults or override source/target languages for that event.
 11. The speaker talks near the selected microphone or through the selected audio input.
 12. Speech is transcribed and translated in real time.
 13. Admin monitors transcription status, audio quality, attendee count, and attendee language usage.
-14. Attendees see the organization's public title and receive translated subtitles in real time through the same organization link.
-15. Admin pauses, resumes, or ends the session when needed.
-16. Admin reviews transcripts, summaries, usage, and billing for the completed session.
+14. Attendees see the active event public title and receive translated subtitles in real time through the same organization link.
+15. Admin pauses, resumes, or ends the event when needed.
+16. Admin reviews transcripts, summaries, usage, and billing for the completed event.
 
 ### 4.2 Attendee Flow
 
 1. Attendee scans the organization QR code.
 2. Attendee opens the organization's public translation page in the browser.
-3. Attendee sees the organization's public title to confirm they are joining the correct live session.
-4. Attendee selects a target language.
-5. If a session is live, the attendee receives real-time translated subtitles.
-6. If no session is live, the attendee sees a waiting screen.
+3. Attendee sees the active event public title to confirm they are joining the correct live event.
+4. Attendee selects a target language from the active event's enabled target languages.
+5. If an event is live, the attendee receives real-time translated subtitles.
+6. If no event is live, the attendee sees a waiting screen.
 7. Attendee may switch language at any time.
-8. Attendee leaves the session when the live translation ends.
+8. Attendee leaves the event when the live translation ends.
 
 ### 4.3 Audio Capture Flow
 
 1. The authenticated organization admin opens the organization's broadcast dashboard.
 2. The admin selects the microphone or audio input used to capture the speaker's voice.
-3. The admin checks the audio signal before starting the session.
-4. The admin starts a new live session.
+3. The admin checks the audio signal before starting the event.
+4. The admin starts a new live event.
 5. The speaker's voice is captured through the admin-selected input.
 6. Captured speech is transcribed and translated.
 7. The admin monitors transcription status and audio quality.
-8. The admin pauses, resumes, or ends the session when needed.
+8. The admin pauses, resumes, or ends the event when needed.
 
 ---
 
@@ -162,56 +161,70 @@ Recommended sections:
 - FAQ.
 - Call to action.
 
-Possible headline:
+Suggested headline:
 
 > Real-time AI translation for live events.
 
-Possible subheadline:
+Suggested subheadline:
 
 > Let every attendee follow your event in their own language using only a QR code.
 
 ### 5.2 Authentication
 
-Authentication should be passwordless and support only magic link login for the MVP.
+Authentication must be passwordless and support only magic link login for the MVP.
 
 The user enters their email address and receives a secure sign-in link. No password or social login is required.
 
 For the MVP, magic link authentication keeps onboarding simple and reduces authentication complexity.
 
+Implementation note:
+
+- Use Auth.js Email Provider with the standard Auth.js route handler.
+- Do not implement custom login/logout/me endpoints.
+- Auth state retrieval must use the Auth.js auth session API and server-side auth helpers.
+
 ### 5.3 Organization Dashboard
 
-The organization dashboard should include:
+The organization dashboard must include:
 
 - Organization settings.
 - Permanent organization QR code.
 - Permanent organization URL used by both attendees and admins.
 - Role-based experience: anonymous visitors see the attendee view, while authenticated admins see the broadcast controls.
-- Current session title, description, and language configuration.
+- Current event title (required), description, and language configuration (prefilled from organization defaults, editable per event).
 - Microphone/audio input selector used to capture the speaker's voice.
 - Audio level indicator to verify that the selected microphone is receiving sound.
-- Current live session status: idle, live, paused, completed.
+- Current live event status: idle, live, paused, completed.
 - Minutes used.
 - Current plan.
 - Billing status.
-- Quick access to previous session transcripts.
+- Quick access to previous event transcripts.
 
 ### 5.4 Organization Configuration
 
 For the MVP, each organization has a single persistent public URL and QR code.
 
-The organization configuration should include:
+The organization configuration must include:
 
 - Organization name.
 - Public link and QR code settings.
+- Default source language for new events.
+- Default target language set for new events.
 
-Each session defines its own:
+Each event defines its own effective:
 
-- Public title.
+- Public title (required).
 - Description or welcome message.
 - Source language.
 - Target languages.
 - Translation mode:
   - Subtitles only.
+
+Event rule:
+
+- New events start with organization language defaults.
+- Admin may override source and target languages when starting an event.
+- Running event languages are the authoritative languages used by translation and attendee selection.
 
 After configuring the organization, the system generates:
 
@@ -223,12 +236,12 @@ After configuring the organization, the system generates:
 
 The permanent organization URL is used by both attendees and admins. Anonymous visitors see the attendee view, while authenticated organization admins see the organization dashboard with live broadcast controls.
 
-The organization dashboard should include the live broadcast controls:
+The organization dashboard must include the live broadcast controls:
 
 - Start translation button.
 - Pause translation button.
 - Resume translation button.
-- End session button.
+- End event button.
 - Audio input selector to choose the microphone or audio source that captures the speaker's voice.
 - Audio level indicator.
 - Connection status.
@@ -240,9 +253,9 @@ The organization dashboard should include the live broadcast controls:
 
 ### 5.6 Attendee View
 
-The attendee view should be extremely simple and mobile-first.
+The attendee view must be extremely simple and mobile-first.
 
-It should include:
+It must include:
 
 - Organization public title.
 - Language selector.
@@ -252,11 +265,11 @@ It should include:
 - Connection status.
 - Optional translated audio player in future versions.
 
-No login should be required for attendees in the basic public event flow.
+No login is required for attendees in the basic public event flow.
 
 ### 5.7 Post-Event Panel
 
-After the event, the organizer should be able to access:
+After the event, the organizer must be able to access:
 
 - Original transcript.
 - Download options:
@@ -277,21 +290,21 @@ After the event, the organizer should be able to access:
 
 ### 6.1 Organization Management
 
-For the MVP, the main management unit is the organization. Each organization has one permanent public URL and QR code, and supports one active session at a time.
+For the MVP, the main management unit is the organization. Each organization has one permanent public URL and QR code, and supports one active event at a time.
 
 Core capabilities:
 
 - Create organization.
-- Configure organization public title and languages.
+- Configure organization identity and language defaults for new events.
 - Generate one permanent QR code per organization.
-- Start a new live session from the organization dashboard.
-- Pause, resume, and end the current session.
-- View session history.
-- View session analytics.
+- Start a new live event from the organization dashboard.
+- Pause, resume, and end the current event.
+- View event history.
+- View event analytics.
 
 ### 6.2 Real-Time Speech-to-Text
 
-The system should capture speaker audio and convert it into text in near real time.
+The system must capture speaker audio and convert it into text in near real time.
 
 Important requirements:
 
@@ -304,7 +317,7 @@ Important requirements:
 
 ### 6.3 Real-Time Translation
 
-The system should translate original transcript segments into selected target languages.
+The system must translate original transcript segments into selected target languages.
 
 Important requirements:
 
@@ -316,13 +329,14 @@ Important requirements:
 
 ### 6.4 Real-Time Subtitle Delivery
 
-Translated text should be delivered to attendees in real time.
+Translated text must be delivered to attendees in real time.
 
-Possible technologies:
+MVP transport standard:
 
-- WebSockets.
-- Server-Sent Events.
-- Real-time database subscriptions.
+- Dedicated WebSocket server for real-time subtitle delivery.
+- Redis pub/sub as the internal message bus between API routes and the WebSocket service.
+
+This transport choice is fixed for the MVP to keep implementation and operations consistent.
 
 Requirements:
 
@@ -336,7 +350,7 @@ Requirements:
 
 ## 7. MVP Scope
 
-The first MVP should focus on validating the main value proposition with the lowest possible complexity.
+The first MVP must focus on validating the main value proposition with the lowest possible complexity.
 
 ### 7.1 MVP Features
 
@@ -349,14 +363,14 @@ Required:
 - One permanent QR code per organization.
 - Public attendee page per organization.
 - Broadcast dashboard per organization.
-- Start and end live translation sessions.
+- Start and end live translation events.
 - Capture speaker audio.
 - Real-time speech-to-text.
 - Translate into one or more target languages.
 - Attendee mobile web view.
 - Real-time translated subtitles.
-- Waiting screen when no session is live.
-- Store original and translated transcripts by session.
+- Waiting screen when no event is live.
+- Store original and translated transcripts by event.
 - Basic usage tracking.
 
 ---
@@ -368,11 +382,11 @@ Required:
 - Real-time subtitles.
 - One permanent QR code per organization.
 - Organization-based broadcast dashboard.
-- Live session start/end flow.
-- Basic transcript storage by session.
+- Live event start/end flow.
+- Basic transcript storage by event.
 - Basic usage tracking.
 
-### 8.2 Version 2 — Professional Event Tools
+### 8.2 Version 2 — Professional Event Platform
 
 - Translated audio.
 - Downloadable transcripts.
@@ -382,9 +396,6 @@ Required:
 - Member invitations.
 - Stripe subscriptions.
 - Better analytics.
-
-### 8.3 Version 3 — Advanced Platform
-
 - Bidirectional translation.
 - Zoom integration.
 - Google Meet integration.
@@ -409,7 +420,7 @@ Frontend Web App
 Backend API
    |
    |---- Authentication
-   |---- Session Management
+   |---- Event Management
    |---- Billing
    |---- Usage Tracking
    |---- Real-Time Processing
@@ -419,7 +430,7 @@ Real-Time Processing Service
    |---- Audio Streaming
    |---- Speech-to-Text
    |---- Translation
-   |---- Text-to-Speech
+   |---- Future translated audio (non-MVP)
    |
 Database
    |
@@ -432,46 +443,49 @@ Analytics & Logging
 
 Frontend:
 
-- Next.js.
-- React.
-- Tailwind CSS.
-- Progressive Web App support.
+- Vite — build tool and dev server.
+- React — UI framework.
+- Tailwind CSS — styling.
+- Deployed as static assets (no server-side rendering).
 
 Backend:
 
-- Node.js.
-- Express;
-- WebSocket server.
-- REST API for standard operations.
+- Node.js + Express.js — REST API server, handles authentication, events, billing, and usage tracking.
+- Dedicated Node.js WebSocket server — real-time event messaging (separate service).
+- Redis — pub/sub channel between the API and the WebSocket server.
+- Prisma ORM — database access layer.
+- Auth.js — authentication middleware (magic link).
 
 Database:
 
 - PostgreSQL.
-- Prisma ORM.
 
-Authentication:
+Infrastructure:
 
-- Auth.js.
+- Docker + Docker Compose — seven services: `frontend` (Vite), `api` (Express), `ws` (WebSocket), `nginx` (reverse proxy), `db` (PostgreSQL), `redis` (cache/pub-sub), `cloudflared` (tunnel).
+- nginx (reverse proxy) — routing HTTP to `api`, static files to `frontend`, and WebSocket connections to `ws`.
+- Cloudflare Tunnel (`cloudflared`) — exposes the Raspberry Pi to the internet without a static IP or open ports.
+- Cloudflare CDN — static asset caching, DDoS protection, and SSL termination.
 
-Infrastructure options:
+Deployment target:
 
-- Dockers
+- Self-hosted on Raspberry Pi (ARM64). All Docker images use ARM64-compatible base images (`node:20-alpine`, `postgres:16-alpine`, `redis:7-alpine`).
 
 Payments:
 
 - Stripe.
 
-AI providers:
+AI Providers — Speech-to-text:
 
-- Speech-to-text provider.
-- Translation provider.
-- Text-to-speech provider in later stages.
+- ElevenLabs Scribe v2 Realtime — $0.39/hr.
+- Deepgram — alternative.
 
-Multiple providers for speech-to-text real-time.
+AI Providers — Translation:
 
-- ElevenLabs Scribe v2 Realtime - \$0.39/price per hour
-- Deepgram
+- DeepL API — recommended for MVP. Free tier includes 500,000 characters/month.
+- Google Cloud Translation — alternative.
 
+Potential future use: run translation via ONNX Runtime in Node.js on the Raspberry Pi server itself, eliminating external translation API costs once latency is acceptable.
 ---
 
 ## 10. Real-Time Translation Pipeline
@@ -505,145 +519,171 @@ The full data model with entity relationships is defined in [data-model.md](data
 ### Entities
 
 - **User** — authenticated admin users.
-- **Organization** — the main account unit. Has one permanent public URL and QR code.
+- **Organization** — the main account unit. Has one permanent public URL and QR code, and stores language defaults for new events.
 - **OrganizationMember** — links users to organizations with a role (`owner`, `admin`).
-- **Session** — a live translation session. Defines title, description, source/target languages, status, and usage. An organization supports one active session at a time.
-- **TranscriptSegment** — a speech-to-text segment captured during a session.
+- **Event** — a live translation event. Defines title, description, source/target languages, status, and usage. An organization supports one active event at a time.
+- **TranscriptSegment** — a speech-to-text segment captured during an event.
 - **TranslationSegment** — a translated version of a transcript segment for a specific target language.
-- **Attendee** — an anonymous attendee who joined a session. Identified across reconnections via `anonymous_session_id` (a browser-generated token).
-- **UsageRecord** — tracks resource consumption (minutes, characters, storage) per session and organization.
+- **Attendee** — an anonymous attendee who joined an event. Identified across reconnections via `anonymous_event_id` (a browser-generated token).
+- **UsageRecord** — tracks resource consumption (minutes, characters, storage) per event and organization.
 
 ---
 
 ## 12. API Structure
 
+Route convention for MVP:
+
+- Admin/authenticated endpoints use `/api/admin/...`.
+- Public/attendee endpoints use `/api/public/...`.
+- Auth.js endpoints use `/api/auth/...` as a framework-managed exception to the admin/public route split.
+- `:organizationId` is used only in admin routes.
+- `:publicSlug` is used only in public routes.
+
 ### 12.1 Auth
 
 ```text
-POST /auth/login
-POST /auth/logout
-GET /auth/me
+Auth.js-managed endpoints (standard flow):
+GET/POST /api/auth/signin
+GET/POST /api/auth/signout
+GET /api/auth/session
+GET/POST /api/auth/callback/email
+GET /api/auth/verify-request
 ```
 
-### 12.2 Organizations
+### 12.2 Admin Organizations
 
 ```text
-GET /organizations
-POST /organizations
-GET /organizations/:id
-PATCH /organizations/:id
-DELETE /organizations/:id
+GET /api/admin/organizations
+POST /api/admin/organizations
+GET /api/admin/organizations/:organizationId
+PATCH /api/admin/organizations/:organizationId
+DELETE /api/admin/organizations/:organizationId
 ```
 
-### 12.3 Organization QR Code
+### 12.3 Public Organization Access
 
 ```text
-GET /organizations/:id/qr
-GET /organizations/:publicSlug
+GET /api/public/organizations/:publicSlug
+GET /api/public/organizations/:publicSlug/current-event
 ```
 
-### 12.4 Sessions
+### 12.4 Admin Events
 
 ```text
-POST /organizations/:id/sessions/start
-POST /organizations/:id/sessions/:sessionId/pause
-POST /organizations/:id/sessions/:sessionId/resume
-POST /organizations/:id/sessions/:sessionId/end
-GET /organizations/:id/sessions
-GET /organizations/:id/sessions/current
+POST /api/admin/organizations/:organizationId/events/start
+POST /api/admin/organizations/:organizationId/events/:eventId/pause
+POST /api/admin/organizations/:organizationId/events/:eventId/resume
+POST /api/admin/organizations/:organizationId/events/:eventId/end
+GET /api/admin/organizations/:organizationId/events
+GET /api/admin/organizations/:organizationId/events/current
 ```
 
-### 12.5 Transcripts
+### 12.5 Admin Transcripts
 
 ```text
-GET /sessions/:sessionId/transcript
-GET /sessions/:sessionId/translations/:language
-GET /sessions/:sessionId/download?format=txt
-GET /sessions/:sessionId/download?format=pdf
-GET /sessions/:sessionId/download?format=docx
+GET /api/admin/events/:eventId/transcript
+GET /api/admin/events/:eventId/translations/:language
+GET /api/admin/events/:eventId/download?format=txt
+GET /api/admin/events/:eventId/download?format=pdf
+GET /api/admin/events/:eventId/download?format=docx
+GET /api/admin/events/:eventId/download?format=csv
+GET /api/admin/events/:eventId/download?format=json
 ```
 
 ### 12.6 Billing
 
 ```text
-GET /billing/plan
-POST /billing/checkout
-POST /billing/portal
-POST /billing/webhook
+GET /api/admin/billing/plan
+POST /api/admin/billing/checkout
+POST /api/admin/billing/portal
+POST /api/admin/billing/webhook
 ```
 
-### 12.7 Organization Members
+### 12.7 Admin Organization Members
 
 ```text
-GET /organizations/:id/members
-POST /organizations/:id/members
-PATCH /organizations/:id/members/:memberId
-DELETE /organizations/:id/members/:memberId
+GET /api/admin/organizations/:organizationId/members
+POST /api/admin/organizations/:organizationId/members
+PATCH /api/admin/organizations/:organizationId/members/:memberId
+DELETE /api/admin/organizations/:organizationId/members/:memberId
 ```
 
-### 12.8 Attendees
+### 12.8 Public Attendees
 
 ```text
-GET /sessions/:sessionId/attendees
-POST /sessions/:sessionId/attendees
-PATCH /sessions/:sessionId/attendees/:attendeeId
-DELETE /sessions/:sessionId/attendees/:attendeeId
+POST /api/public/events/:eventId/attendees
+PATCH /api/public/events/:eventId/attendees/:attendeeId/language
+DELETE /api/public/events/:eventId/attendees/:attendeeId
 ```
 
-### 12.9 Transcript Segments
+### 12.9 Admin Transcript Segments
 
 ```text
-GET /sessions/:sessionId/transcript-segments
-POST /sessions/:sessionId/transcript-segments
-PATCH /sessions/:sessionId/transcript-segments/:segmentId
-DELETE /sessions/:sessionId/transcript-segments/:segmentId
+GET /api/admin/events/:eventId/transcript-segments
+POST /api/admin/events/:eventId/transcript-segments
+PATCH /api/admin/events/:eventId/transcript-segments/:segmentId
+DELETE /api/admin/events/:eventId/transcript-segments/:segmentId
 ```
 
-### 12.10 Translation Segments
+### 12.10 Admin Translation Segments
 
 ```text
-GET /sessions/:sessionId/translation-segments
-POST /sessions/:sessionId/translation-segments
-PATCH /sessions/:sessionId/translation-segments/:segmentId
-DELETE /sessions/:sessionId/translation-segments/:segmentId
+GET /api/admin/events/:eventId/translation-segments
+POST /api/admin/events/:eventId/translation-segments
+PATCH /api/admin/events/:eventId/translation-segments/:segmentId
+DELETE /api/admin/events/:eventId/translation-segments/:segmentId
 ```
 
-### 12.11 Usage Records
+### 12.11 Admin Usage Records
 
 ```text
-GET /organizations/:id/usage-records
-GET /sessions/:sessionId/usage-records
-POST /sessions/:sessionId/usage-records
-PATCH /sessions/:sessionId/usage-records/:usageRecordId
-DELETE /sessions/:sessionId/usage-records/:usageRecordId
+GET /api/admin/organizations/:organizationId/usage-records
+GET /api/admin/events/:eventId/usage-records
+POST /api/admin/events/:eventId/usage-records
+PATCH /api/admin/events/:eventId/usage-records/:usageRecordId
+DELETE /api/admin/events/:eventId/usage-records/:usageRecordId
 ```
 
 ---
 
-## 13. Real-Time Events
+## 13. Real-Time Event Messaging
 
-The application should use real-time events for broadcaster and attendee communication.
+The application must use real-time event messaging for broadcaster and attendee communication.
+
+Message naming convention for MVP:
+
+- Admin-originated messages use `admin:*` namespace.
+- Public attendee messages use `public:*` namespace.
+- Server broadcasts use `event:*`, `transcript:*`, `translation:*`, `audio:*`, and `connection:*`.
+- Use snake_case for payload fields.
+- Core payload identifiers:
+   - `organization_id`
+   - `event_id`
+   - `attendee_id`
+   - `public_slug`
+   - `target_language`
+   - `source_language`
 
 ### 13.1 Client to Server
 
 ```text
-broadcast:start
-broadcast:pause
-broadcast:resume
-broadcast:end
-audio:chunk
-attendee:join
-attendee:leave
-attendee:language_change
+admin:broadcast:start
+admin:broadcast:pause
+admin:broadcast:resume
+admin:broadcast:end
+admin:audio:chunk
+public:attendee:join
+public:attendee:leave
+public:attendee:language_change
 ```
 
 ### 13.2 Server to Client
 
 ```text
-session:started
-session:paused
-session:resumed
-session:ended
+event:started
+event:paused
+event:resumed
+event:ended
 transcript:segment
 translation:segment
 translation:error
@@ -652,38 +692,73 @@ attendee:count_updated
 connection:warning
 ```
 
+### 13.3 Message Payload Contract
+
+All messages include at minimum:
+
+```text
+message_id
+timestamp
+organization_id
+```
+
+Scope rule:
+
+- Event-scoped messages must include `event_id`.
+- Organization-scoped messages may omit `event_id` when no active event exists.
+
+Additional required fields by message type:
+
+- `public:attendee:join`:
+   - `attendee_id`
+   - `target_language`
+   - `public_slug`
+- `public:attendee:language_change`:
+   - `attendee_id`
+   - `target_language`
+- `transcript:segment`:
+   - `segment_id`
+   - `text`
+   - `source_language`
+   - `sequence`
+- `translation:segment`:
+   - `segment_id`
+   - `target_language`
+   - `translated_text`
+   - `sequence`
+
 ---
 
 ## 14. Pricing Model
 
-FlowVoice.ai could combine subscriptions with usage-based pricing.
+FlowVoice.ai should combine subscriptions with usage-based pricing.
 
 ### 14.1 Free Trial
 
-- 30 limited minutes.
-- One event.
+- 30 included translation minutes.
+- One live event.
 
 ### 14.2 Basic Plan
 
 - Monthly subscription.
-- 300 limited minutes of translation.
+- Up to 300 included translation minutes per month.
 - Small events.
 - Subtitles only.
 
 ### 14.3 Pro Plan
 
-- 600 limited minutes of translation.
+- Up to 600 included translation minutes per month.
 - Medium events.
 
 ### 14.4 Event Pass
 
-One-time payment for occasional events.
+One-time payment for occasional live events.
 
 Possible use cases:
 
 - One church service.
 - One conference.
-- One training session.
+- One training event.
 - One camp meeting.
 
 ---
@@ -692,11 +767,11 @@ Possible use cases:
 
 Product metrics:
 
-- Sessions created.
-- Sessions completed.
-- Average session duration.
-- Attendees per session.
-- Languages per session.
+- Events created.
+- Events completed.
+- Average event duration.
+- Attendees per event.
+- Languages per event.
 - Trial-to-paid conversion.
 - Monthly active organizations.
 
@@ -713,7 +788,7 @@ Business metrics:
 
 - Revenue per organization.
 - Cost per translated minute.
-- Gross margin per session.
+- Gross margin per event.
 - Churn rate.
 - Usage by plan.
 
@@ -723,7 +798,7 @@ Business metrics:
 
 ### 16.1 Latency
 
-The system should aim for low end-to-end latency.
+The system must target low end-to-end latency.
 
 Ideal subtitle latency:
 
@@ -744,19 +819,19 @@ Recommendations:
 
 ### 16.3 AI Costs
 
-Speech-to-text, translation, and text-to-speech can become expensive.
+Speech-to-text and translation can become expensive.
 
 Cost optimization principles:
 
 - Translate once per language, not once per attendee.
 - Store reusable transcript segments.
-- Limit inactive sessions.
+- Limit inactive events.
 - Apply plan-based usage limits.
-- Monitor provider costs per event.
+- Monitor provider costs per live event.
 
 ### 16.4 Scalability
 
-The architecture should support:
+The architecture must support:
 
 - Small events with 10 attendees.
 - Medium events with 100–500 attendees.
@@ -808,7 +883,7 @@ Reasons:
 
 Possible positioning statement:
 
-> FlowVoice.ai helps churches and event organizers translate live talks into multiple languages using real-time AI subtitles and a simple QR code.
+> FlowVoice.ai helps churches and organization teams run multilingual live events with real-time AI subtitles and a simple QR code.
 
 ---
 
@@ -819,21 +894,20 @@ Product questions:
 - Should the first version focus only on churches and Christian events?
 - Should attendees be anonymous by default?
 - Should translated audio be part of the first paid version or delayed?
-- Should events be priced by duration, attendees, or both?
+- Should live events be priced by duration, attendees, or both?
 - What is the maximum acceptable latency for the target audience?
 
 Technical questions:
 
 - Which speech-to-text provider offers the best balance of cost, quality, and latency?
 - Should the real-time pipeline be handled entirely by the backend or partly by the client?
-- Should subtitles be delivered through WebSockets or Server-Sent Events?
 - How should we store partial and final transcript segments?
 - How should glossary terms be injected into the translation pipeline?
 
 Business questions:
 
-- Is the best entry product a monthly subscription or one-time event pass?
-- What is the minimum price per event that keeps margins healthy?
+- Is the best entry product a monthly subscription or a one-time event pass?
+- What is the minimum price per live event that keeps margins healthy?
 - Which niche has the fastest path to first paying customers?
 - Should the product offer a free trial with minutes or a demo-only environment?
 
@@ -841,22 +915,22 @@ Business questions:
 
 ## 20. Recommended First Build
 
-The recommended first build should be:
+The recommended first build is:
 
 ```text
 Organization admin creates/configures organization
 → System generates one permanent organization QR code
 → Admin opens the organization's broadcast dashboard
-→ Admin starts a live session
+→ Admin starts a live event
 → Attendees scan the same organization QR code
 → Attendees select their preferred language
 → Speaker talks in source language
 → System transcribes speech in real time
 → System translates into selected target languages
 → Attendees read translated subtitles on mobile browser
-→ Transcript is saved under the completed session
-→ Admin can review usage and transcript after the session
+→ Transcript is saved under the completed event
+→ Admin can review usage and transcript after the event
 ```
 
-The first version should avoid individual event creation, native apps, translated audio, and integrations. The fastest path is a web-based MVP focused on organization-based real-time translated subtitles.
+The first version must avoid complex event setup flows, native apps, translated audio, and integrations. The fastest path is a web-based MVP focused on organization-based real-time translated subtitles.
 
