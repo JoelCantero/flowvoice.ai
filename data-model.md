@@ -16,6 +16,8 @@ erDiagram
         string owner_id FK
         string public_slug
         string qr_code_url
+        string default_source_language
+        json default_target_languages
         string plan
         string billing_customer_id
         datetime created_at
@@ -30,7 +32,7 @@ erDiagram
         datetime created_at
     }
 
-    Session {
+    Event {
         string id PK
         string organization_id FK
         string title
@@ -48,7 +50,7 @@ erDiagram
 
     TranscriptSegment {
         string id PK
-        string session_id FK
+        string event_id FK
         string source_language
         string original_text
         datetime start_timestamp
@@ -67,18 +69,18 @@ erDiagram
 
     Attendee {
         string id PK
-        string session_id FK
+        string event_id FK
         string selected_language
         datetime joined_at
         datetime left_at
         string user_agent
-        string anonymous_session_id
+        string anonymous_event_id
     }
 
     UsageRecord {
         string id PK
         string organization_id FK
-        string session_id FK
+        string event_id FK
         string usage_type
         float quantity
         string unit
@@ -89,21 +91,31 @@ erDiagram
 
     User ||--o{ OrganizationMember : "belongs to"
     Organization ||--o{ OrganizationMember : "has"
-    Organization ||--o{ Session : "has"
+    Organization ||--o{ Event : "has"
     Organization ||--o{ UsageRecord : "tracks"
-    Session ||--o{ TranscriptSegment : "contains"
-    Session ||--o{ Attendee : "has"
-    Session ||--o{ UsageRecord : "generates"
+    Event ||--o{ TranscriptSegment : "contains"
+    Event ||--o{ Attendee : "has"
+    Event ||--o{ UsageRecord : "generates"
     TranscriptSegment ||--o{ TranslationSegment : "translated into"
 ```
 
 ## Statuses
 
-**Session:**
+**Event:**
 - `idle` — created but not yet started.
 - `live` — currently broadcasting.
 - `paused` — temporarily stopped.
 - `completed` — finished.
+
+## Constraints
+
+- One active event per organization. Database must enforce a unique active event with a partial unique index:
+
+```sql
+CREATE UNIQUE INDEX one_live_event_per_organization
+ON events (organization_id)
+WHERE status = 'live';
+```
 
 ## Usage Types
 

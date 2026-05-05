@@ -3,8 +3,11 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+RUN apk add --no-cache openssl
+
 COPY package*.json ./
-RUN npm ci --omit=dev
+COPY prisma ./prisma
+RUN npm ci --omit=dev && npx prisma generate
 
 COPY . .
 
@@ -16,4 +19,4 @@ USER apiuser
 EXPOSE 5000
 ENV PORT=5000
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss --skip-generate && node server.js"]

@@ -1,10 +1,15 @@
 import express from 'express'
 import cors from 'cors'
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import { PrismaClient } from '@prisma/client'
 import { createClient } from 'redis'
 import authRoutes from './routes/auth.js'
 import adminRoutes from './routes/admin.js'
 import publicRoutes from './routes/public.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express()
 const port = process.env.PORT || 5000
@@ -37,12 +42,28 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: err.message })
 })
 
+// Apply post-push SQL (partial unique indexes Prisma cannot model)
+async function applyPostPushSQL() {
+  const sqlPath = path.join(__dirname, 'prisma', 'post-push.sql')
+  if (!fs.existsSync(sqlPath)) return
+  const sql = fs.readFileSync(sqlPath, 'utf8')
+  const statements = sql.split(/;\s*\n/).map(s => s.trim()).filter(Boolean)
+  for (const stmt of statements) {
+    await prisma.$executeRawUnsafe(stmt)
+  }
+  console.log(`Applied ${statements.length} post-push SQL statement(s)`)
+}
+
 // Start
-redis.connect().then(() => {
+async function start() {
+  await redis.connect()
+  await applyPostPushSQL()
   app.listen(port, () => {
     console.log(`API listening on port ${port}`)
   })
-}).catch(err => {
-  console.error('Redis connection failed:', err)
+}
+
+start().catch(err => {
+  console.error('Startup failed:', err)
   process.exit(1)
 })

@@ -217,8 +217,6 @@ Each event defines its own effective:
 - Description or welcome message.
 - Source language.
 - Target languages.
-- Translation mode:
-  - Subtitles only.
 
 Event rule:
 
@@ -325,7 +323,6 @@ Important requirements:
 - Preserve meaning and tone.
 - Support custom vocabulary and glossaries.
 - Optimize for low latency.
-- Allow future support for domain-specific translation modes.
 
 ### 6.4 Real-Time Subtitle Delivery
 
@@ -402,7 +399,6 @@ Required:
 - Microsoft Teams integration.
 - Native mobile apps.
 - Custom glossaries.
-- Domain-specific translation modes.
 - White-label support.
 - Enterprise plans.
 
@@ -536,8 +532,9 @@ Route convention for MVP:
 - Admin/authenticated endpoints use `/api/admin/...`.
 - Public/attendee endpoints use `/api/public/...`.
 - Auth.js endpoints use `/api/auth/...` as a framework-managed exception to the admin/public route split.
-- `:organizationId` is used only in admin routes.
-- `:publicSlug` is used only in public routes.
+- Use snake_case for all path params and payload fields.
+- `:organization_id` is used only in admin routes.
+- `:public_slug` is used only in public routes.
 
 ### 12.1 Auth
 
@@ -555,39 +552,39 @@ GET /api/auth/verify-request
 ```text
 GET /api/admin/organizations
 POST /api/admin/organizations
-GET /api/admin/organizations/:organizationId
-PATCH /api/admin/organizations/:organizationId
-DELETE /api/admin/organizations/:organizationId
+GET /api/admin/organizations/:organization_id
+PATCH /api/admin/organizations/:organization_id
+DELETE /api/admin/organizations/:organization_id
 ```
 
 ### 12.3 Public Organization Access
 
 ```text
-GET /api/public/organizations/:publicSlug
-GET /api/public/organizations/:publicSlug/current-event
+GET /api/public/organizations/:public_slug
+GET /api/public/organizations/:public_slug/current-event
 ```
 
 ### 12.4 Admin Events
 
 ```text
-POST /api/admin/organizations/:organizationId/events/start
-POST /api/admin/organizations/:organizationId/events/:eventId/pause
-POST /api/admin/organizations/:organizationId/events/:eventId/resume
-POST /api/admin/organizations/:organizationId/events/:eventId/end
-GET /api/admin/organizations/:organizationId/events
-GET /api/admin/organizations/:organizationId/events/current
+POST /api/admin/organizations/:organization_id/events/start
+POST /api/admin/organizations/:organization_id/events/:event_id/pause
+POST /api/admin/organizations/:organization_id/events/:event_id/resume
+POST /api/admin/organizations/:organization_id/events/:event_id/end
+GET /api/admin/organizations/:organization_id/events
+GET /api/admin/organizations/:organization_id/events/current
 ```
 
 ### 12.5 Admin Transcripts
 
 ```text
-GET /api/admin/events/:eventId/transcript
-GET /api/admin/events/:eventId/translations/:language
-GET /api/admin/events/:eventId/download?format=txt
-GET /api/admin/events/:eventId/download?format=pdf
-GET /api/admin/events/:eventId/download?format=docx
-GET /api/admin/events/:eventId/download?format=csv
-GET /api/admin/events/:eventId/download?format=json
+GET /api/admin/events/:event_id/transcript
+GET /api/admin/events/:event_id/translations/:language
+GET /api/admin/events/:event_id/download?format=txt
+GET /api/admin/events/:event_id/download?format=pdf
+GET /api/admin/events/:event_id/download?format=docx
+GET /api/admin/events/:event_id/download?format=csv
+GET /api/admin/events/:event_id/download?format=json
 ```
 
 ### 12.6 Billing
@@ -602,46 +599,46 @@ POST /api/admin/billing/webhook
 ### 12.7 Admin Organization Members
 
 ```text
-GET /api/admin/organizations/:organizationId/members
-POST /api/admin/organizations/:organizationId/members
-PATCH /api/admin/organizations/:organizationId/members/:memberId
-DELETE /api/admin/organizations/:organizationId/members/:memberId
+GET /api/admin/organizations/:organization_id/members
+POST /api/admin/organizations/:organization_id/members
+PATCH /api/admin/organizations/:organization_id/members/:member_id
+DELETE /api/admin/organizations/:organization_id/members/:member_id
 ```
 
 ### 12.8 Public Attendees
 
 ```text
-POST /api/public/events/:eventId/attendees
-PATCH /api/public/events/:eventId/attendees/:attendeeId/language
-DELETE /api/public/events/:eventId/attendees/:attendeeId
+POST /api/public/events/:event_id/attendees
+PATCH /api/public/events/:event_id/attendees/:attendee_id/language
+DELETE /api/public/events/:event_id/attendees/:attendee_id
 ```
 
 ### 12.9 Admin Transcript Segments
 
 ```text
-GET /api/admin/events/:eventId/transcript-segments
-POST /api/admin/events/:eventId/transcript-segments
-PATCH /api/admin/events/:eventId/transcript-segments/:segmentId
-DELETE /api/admin/events/:eventId/transcript-segments/:segmentId
+GET /api/admin/events/:event_id/transcript-segments
+POST /api/admin/events/:event_id/transcript-segments
+PATCH /api/admin/events/:event_id/transcript-segments/:segment_id
+DELETE /api/admin/events/:event_id/transcript-segments/:segment_id
 ```
 
 ### 12.10 Admin Translation Segments
 
 ```text
-GET /api/admin/events/:eventId/translation-segments
-POST /api/admin/events/:eventId/translation-segments
-PATCH /api/admin/events/:eventId/translation-segments/:segmentId
-DELETE /api/admin/events/:eventId/translation-segments/:segmentId
+GET /api/admin/events/:event_id/translation-segments
+POST /api/admin/events/:event_id/translation-segments
+PATCH /api/admin/events/:event_id/translation-segments/:segment_id
+DELETE /api/admin/events/:event_id/translation-segments/:segment_id
 ```
 
 ### 12.11 Admin Usage Records
 
 ```text
-GET /api/admin/organizations/:organizationId/usage-records
-GET /api/admin/events/:eventId/usage-records
-POST /api/admin/events/:eventId/usage-records
-PATCH /api/admin/events/:eventId/usage-records/:usageRecordId
-DELETE /api/admin/events/:eventId/usage-records/:usageRecordId
+GET /api/admin/organizations/:organization_id/usage-records
+GET /api/admin/events/:event_id/usage-records
+POST /api/admin/events/:event_id/usage-records
+PATCH /api/admin/events/:event_id/usage-records/:usage_record_id
+DELETE /api/admin/events/:event_id/usage-records/:usage_record_id
 ```
 
 ---
@@ -710,18 +707,27 @@ Scope rule:
 Additional required fields by message type:
 
 - `public:attendee:join`:
+   - `organization_id`
+   - `event_id`
    - `attendee_id`
+   - `anonymous_event_id`
    - `target_language`
    - `public_slug`
 - `public:attendee:language_change`:
+   - `organization_id`
+   - `event_id`
    - `attendee_id`
    - `target_language`
 - `transcript:segment`:
+   - `organization_id`
+   - `event_id`
    - `segment_id`
    - `text`
    - `source_language`
    - `sequence`
 - `translation:segment`:
+   - `organization_id`
+   - `event_id`
    - `segment_id`
    - `target_language`
    - `translated_text`
